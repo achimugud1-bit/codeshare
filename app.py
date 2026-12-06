@@ -6,6 +6,7 @@ Handles language detection, snippet storage, and syntax highlighting
 from flask import Flask, render_template, request, jsonify
 import re
 from datetime import datetime
+from uuid import uuid4
 
 app = Flask(__name__)
 
@@ -257,11 +258,13 @@ def compressor():
 @app.route('/api/detect', methods=['POST'])
 def api_detect():
     """API endpoint to detect language from code."""
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Expected a JSON object'}), 400
     code = data.get('code', '')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip():
+        return jsonify({'error': 'Code must be a non-empty string'}), 400
     
     detected = detect_language(code)
     return jsonify({
@@ -273,12 +276,14 @@ def api_detect():
 @app.route('/api/highlight', methods=['POST'])
 def api_highlight():
     """API endpoint to get syntax-highlighted code."""
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Expected a JSON object'}), 400
     code = data.get('code', '')
     language = data.get('language', 'plaintext')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip():
+        return jsonify({'error': 'Code must be a non-empty string'}), 400
     
     highlighted = highlight_code(code, language)
     return jsonify({
@@ -298,20 +303,22 @@ def api_get_snippets():
 @app.route('/api/snippets', methods=['POST'])
 def api_create_snippet():
     """API endpoint to create a new snippet."""
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'Expected a JSON object'}), 400
     code = data.get('code', '')
     language = data.get('language', 'plaintext')
     title = data.get('title', 'Untitled Snippet')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip():
+        return jsonify({'error': 'Code must be a non-empty string'}), 400
     
     # Auto-detect if language is 'auto'
     if language == 'auto':
         language = detect_language(code)
     
     snippet = {
-        'id': data.get('id') or len(snippets) + 1,
+        'id': data.get('id') or uuid4().hex,
         'title': title,
         'code': code,
         'language': language,
@@ -359,4 +366,4 @@ def api_get_languages():
 if __name__ == '__main__':
     print("Starting Code Sharing Platform...")
     print("Access the application at: http://localhost:5000")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(host='127.0.0.1', port=5000)

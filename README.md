@@ -1,206 +1,38 @@
-# CodeShare - Code Snippet Sharing Platform
+# CodeShare
 
-A web application for sharing code snippets with automatic language detection and syntax highlighting.
+A browser workspace for saving code snippets, detecting languages, highlighting syntax and previewing supported snippets. The media compressor is available at `/compressor`.
 
-## Features
+## Stack and architecture
 
-### Code Sharing
-- **Automatic Language Detection**: Paste your code and the app automatically detects the programming language
-- **Manual Language Override**: Select from a dropdown to manually specify the language if auto-detection is incorrect
-- **Syntax Highlighting**: Beautiful syntax highlighting for 15+ programming languages
-- **Live Preview**: See how your code will look before sharing
-- **Snippet Storage**: Store and display shared code snippets (in-memory storage)
+Flask renders Jinja templates and provides JSON endpoints. The frontend uses HTML, CSS and plain JavaScript. Python regular expressions power language detection and highlighting. HTML previews use a sandboxed iframe, and the browser downloads Pyodide 0.26.4 for Python execution. The media compressor uses browser APIs and JSZip 3.10.2 for ZIP export.
 
-### Media Compressor 🆕
-- **Image Compression**: Compress JPG, PNG, WebP, AVIF, and GIF images
-- **Video Compression**: Compress MP4, WebM, MOV, MKV, and AVI videos using FFmpeg.wasm
-- **Smart Compression**: Automatically optimize settings for best quality/size ratio
-- **Target File Size**: Specify desired output size (e.g., 1 MB, 5 MB)
-- **Quality Presets**: Maximum Quality, High Quality, Balanced, Smallest File, or Custom
-- **Resolution Control**: Resize to 4K, 1440p, 1080p, 720p, 480p, or keep original
-- **Before/After Comparison**: Visual comparison of original and compressed media
-- **Privacy First**: All compression happens locally in your browser - files are never uploaded
+The editor uses `localStorage` for the browser's snippets and theme. Flask also keeps an in-memory snippet list. Each process has its own list and resets on restart. There is no database or account system.
 
-## Supported Languages
+| Method and route | Purpose |
+| --- | --- |
+| GET `/`, `/compressor` | Editor and compressor |
+| POST `/api/detect` | Detect language from `code` |
+| POST `/api/highlight` | Highlight `code` using `language` |
+| GET, POST `/api/snippets` | List or create temporary snippets |
+| GET, DELETE `/api/snippets/<id>` | Read or delete a temporary snippet |
+| GET `/api/languages` | List supported languages |
 
-- Python
-- JavaScript
-- Java
-- C++
-- C
-- PHP
-- Ruby
-- Go
-- Rust
-- HTML
-- CSS
-- SQL
-- Bash/Shell
-- JSON
-- YAML
-- Plain Text
+## Run and test
 
-## Tech Stack
+Use Python 3.12 and run from the repository root.
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Backend**: Python Flask
-- **Language Detection**: Custom regex-based pattern matching
-
-## Installation & Setup
-
-### Prerequisites
-
-- Python 3.7 or higher
-- pip (Python package manager)
-
-### Step 1: Install Dependencies
-
-```bash
-pip install flask
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m flask --app app run
 ```
 
-### Step 2: Run the Application
+Open http://127.0.0.1:5000. Network access is required for the CDN libraries. No environment variables are required.
 
-```bash
-python app.py
-```
+## Hosting and limitations
 
-The server will start on `http://localhost:5000`
+Use a Python host with a WSGI server. For example, install Gunicorn and start `gunicorn app:app --bind 0.0.0.0:$PORT` with `PORT` set by your host. The public demo URL is https://codeshare-five-beta.vercel.app. The repository carries no Vercel configuration. Use a single worker if you want one shared, temporary in-memory list for a demo.
 
-### Step 3: Access the Application
-
-Open your web browser and navigate to:
-```
-http://localhost:5000
-```
-
-## Project Structure
-
-```
-/workspace
-├── app.py              # Flask backend server
-├── templates/
-│   ├── index.html      # Main HTML template (Code Sharing)
-│   └── compressor.html # Media Compressor page
-├── static/
-│   ├── style.css       # Main stylesheet
-│   ├── app.js          # Code sharing frontend JavaScript
-│   ├── compressor.css  # Media Compressor styles
-│   └── compressor.js   # Media Compressor frontend JavaScript
-└── README.md           # This file
-```
-
-## API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Render main page (Code Sharing) |
-| `/compressor` | GET | Render Media Compressor page |
-| `/api/detect` | POST | Detect language from code |
-| `/api/highlight` | POST | Get syntax-highlighted HTML |
-| `/api/snippets` | GET | Retrieve all snippets |
-| `/api/snippets` | POST | Create a new snippet |
-| `/api/languages` | GET | List available languages |
-
-## Usage
-
-1. **Enter a title** for your code snippet (optional)
-2. **Paste or type your code** in the text area
-3. The app will **automatically detect** the programming language
-4. **Optionally override** the detected language using the dropdown
-5. Click **"Share Snippet"** to save and display your code
-6. View your snippet in the **"Shared Snippets"** section below
-
-## How Language Detection Works
-
-The application uses a pattern-matching algorithm that scores code against known patterns for each supported language. For example:
-
-- Python: Looks for `def`, `class`, `import`, `print()`, etc.
-- JavaScript: Looks for `function`, `const`, `let`, `=>`, `console.log`, etc.
-- Java: Looks for `public class`, `System.out`, annotations, etc.
-
-The language with the highest score is selected as the detected language.
-
-## Syntax Highlighting
-
-The application applies custom syntax highlighting using regex patterns to identify:
-- Keywords (if, else, for, while, etc.)
-- Strings (quoted text)
-- Comments (single-line and multi-line)
-- Numbers (integers, floats, hex)
-- Built-in functions and types
-- Decorators (@decorator)
-
-## Notes
-
-- Snippets are stored **in-memory** only (they will be lost when the server restarts)
-- For production use, consider adding a database for persistent storage
-- The application runs in debug mode by default - disable for production
-
-## Media Compressor Usage
-
-### Image Compression
-1. Navigate to **Media Compressor** (or `/compressor`)
-2. Drag and drop an image or click to browse
-3. Choose compression settings:
-   - **Smart Compression**: Automatically optimize for best quality/size
-   - **Output Format**: Auto, WebP, AVIF, JPEG, or PNG
-   - **Quality Preset**: Maximum, High, Balanced, Smallest, or Custom
-   - **Resolution**: Original, 4K, 1440p, 1080p, 720p, or 480p
-   - **Target Size**: Optionally specify desired output size
-4. Click **Compress**
-5. Compare original vs compressed results
-6. Download the compressed image
-
-### Video Compression
-1. Navigate to **Media Compressor** (or `/compressor`)
-2. Drag and drop a video or click to browse
-3. Choose compression settings:
-   - **Smart Compression**: Automatically optimize using H.264 codec
-   - **Output Format**: MP4 (H.264) or WebM (VP9)
-   - **Quality Preset**: Maximum, High, Balanced, Smallest, or Custom
-   - **Resolution**: Original, 4K, 1440p, 1080p, 720p, or 480p
-   - **Target Size**: Optionally specify desired output size
-4. Click **Compress** (FFmpeg.wasm will be loaded on first use)
-5. Wait for compression to complete (progress shown)
-6. Preview and download the compressed video
-
-### Notes on Video Compression
-- First-time FFmpeg loading may take a few seconds
-- Large videos may take several minutes to compress
-- Compression happens entirely in your browser - no files are uploaded
-- For very large files (>500MB), consider using smaller chunks or desktop software
-- Browser memory limits may apply for extremely large videos
-
-## Browser Compatibility
-
-### Image Compression
-- Chrome/Edge: ✅ Full support
-- Firefox: ✅ Full support  
-- Safari: ✅ Full support
-- Mobile browsers: ✅ Supported
-
-### Video Compression (FFmpeg.wasm)
-- Chrome/Edge: ✅ Full support (requires SharedArrayBuffer in some cases)
-- Firefox: ⚠️ Limited support (may require COOP/COEP headers)
-- Safari: ⚠️ Limited support
-- Mobile browsers: ⚠️ Varies by device
-
-## Privacy & Security
-
-- **No Server Uploads**: All media processing happens client-side
-- **No Data Storage**: Files are processed in memory and discarded after download
-- **No Tracking**: No analytics or telemetry
-- **Open Source**: All code is visible and auditable
-
-## Limitations
-
-- Video compression speed depends on device CPU and file size
-- Very large files (>500MB) may cause browser memory issues
-- Some video formats may not be supported by all browsers
-- FFmpeg.wasm requires modern browser with WebAssembly support
-- Aggressive compression (e.g., 30MB → 1MB) will reduce quality
-
-## License
-
-MIT License - Feel free to use and modify as needed!
+Treat the snippet API as public demo data. Keep credentials and private snippets out of it. The API needs authentication, per-user storage and request limits before use as a shared service. Browser execution is intended for code you trust.
