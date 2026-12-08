@@ -218,3 +218,13 @@ is public to visitors of the instance. Keep the application local for review and
 use public sample code only. Anonymous deletion is disabled. JavaScript, HTML and
 Python preview features are for code you trust. Run API checks with
 `python -m unittest discover -s tests -v`.
+
+## Media compressor
+
+Open `/compressor` to resize and compress still images in the browser. It accepts
+JPEG, PNG, WebP, AVIF or GIF input that the browser can decode. Converted animations
+export as a single frame. Choose JPEG, PNG or WebP output. Video compression is
+unavailable in this version. If the ZIP library cannot load, download each
+result separately. ZIP and the Python runtime have optional external
+dependencies. The editor and individual image compression can be reviewed
+locally.

@@ -1,23 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeShare - Share Your Code Snippets</title>
+    <title>CodeShare, snippet workspace</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div class="app">
         <header class="topbar">
             <div class="brand">
-                <span class="logo" aria-hidden="true">📝</span>
                 <div>
                     <h1>CodeShare</h1>
                     <p class="tagline">Save code snippets and share a copy by link</p>
                 </div>
             </div>
             <div class="topbar-actions">
-                <a href="/compressor" class="btn btn-ghost" style="margin-right: 8px; font-size: 0.9rem;">🗜️ Media Compressor</a>
+                <a href="/compressor" class="btn btn-ghost" style="margin-right: 8px; font-size: 0.9rem;">Media compressor</a>
                 <button type="button" id="btn-theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
             </div>
         </header>
@@ -25,8 +24,8 @@
         <main>
             <section class="panel create-snippet">
                 <div class="panel-head">
-                    <h2>Create snippet</h2>
-                    <p class="hint">Save snippets in this browser. Copied links contain the code, so share only code you have permission to share.</p>
+                    <h2>Snippet editor</h2>
+                    <p class="hint">Snippets are saved in this browser. Share only code you have permission to include in a link.</p>
                 </div>
                 <form id="snippet-form">
                     <div class="form-group">
@@ -66,8 +65,8 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Detected</label>
-                            <div id="detected-language" class="detected-badge empty">Waiting for code…</div>
+                            <span>Detected language</span>
+                            <div id="detected-language" role="status" class="detected-badge empty">Waiting for code…</div>
                         </div>
                     </div>
 
@@ -103,7 +102,7 @@
                         <button type="button" id="btn-clear-output" class="btn btn-tiny">Clear output</button>
                     </div>
                     <pre id="run-output" class="run-output" aria-live="polite"></pre>
-                    <iframe id="run-frame" class="run-frame hidden" sandbox="allow-scripts" title="Snippet preview"></iframe>
+                    <div id="run-frame-slot"></div>
                 </div>
             </section>
 
@@ -112,11 +111,11 @@
                     <h2>Library <span id="snippet-count" class="count-pill">0</span></h2>
                 </div>
                 <div class="library-tools">
-                    <input type="search" id="search" placeholder="Search title or code…" autocomplete="off">
-                    <select id="filter-language">
+                    <input type="search" id="search" aria-label="Search saved snippets" placeholder="Search title or code…" autocomplete="off">
+                    <select id="filter-language" aria-label="Filter saved snippets by language">
                         <option value="all">All languages</option>
                     </select>
-                    <select id="sort-snippets">
+                    <select id="sort-snippets" aria-label="Sort saved snippets">
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                         <option value="title">Title A–Z</option>
@@ -131,20 +130,20 @@
         </main>
 
         <footer>
-            <p>Run JavaScript, Python, HTML, CSS, or JSON in the browser. Nothing is executed on your computer’s shell.</p>
+            <p>Run JavaScript and Python or preview HTML, CSS and JSON in the browser. Only run code you trust.</p>
         </footer>
     </div>
 
-    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <dialog id="confirm-modal" class="modal" aria-labelledby="confirm-title" aria-describedby="confirm-text">
         <div class="modal-card">
             <h3 id="confirm-title">Delete snippet?</h3>
             <p id="confirm-text">This cannot be undone.</p>
             <div class="form-actions">
                 <button type="button" id="confirm-yes" class="btn btn-danger">Delete</button>
-                <button type="button" id="confirm-no" class="btn btn-secondary">Cancel</button>
+                <button type="button" id="confirm-no" autofocus class="btn btn-secondary">Cancel</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

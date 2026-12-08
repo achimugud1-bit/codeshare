@@ -24,7 +24,7 @@
     fps: $('opt-fps'), audio: $('opt-audio'), smart: $('opt-smart'), note: $('options-note'), theme: $('btn-theme')
   };
 
-  const IMAGE_FORMATS = [['auto', 'Auto'], ['image/webp', 'WEBP'], ['image/jpeg', 'JPG'], ['image/png', 'PNG'], ['image/avif', 'AVIF']];
+  const IMAGE_FORMATS = [['auto', 'Auto'], ['image/webp', 'WEBP'], ['image/jpeg', 'JPG'], ['image/png', 'PNG']];
   const VIDEO_FORMATS = [['video/mp4', 'MP4'], ['video/webm', 'WEBM']];
   const IMAGE_TYPES = /^image\//;
   const VIDEO_TYPES = /^video\//;
@@ -38,7 +38,7 @@
     return `${x.toFixed(x >= 100 ? 0 : x >= 10 ? 1 : 2)} ${u[i]}`;
   };
   const ext = m => ({
-    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif',
+    'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif', 'image/gif': 'gif',
     'video/mp4': 'mp4', 'video/webm': 'webm', 'application/zip': 'zip'
   })[m] || 'bin';
   const defaultOptions = f => ({
@@ -57,10 +57,9 @@
     els.compress.disabled = !files.length;
     els.applyImages.disabled = !files.some(x => isImage(x.file));
     els.addMore.disabled = files.length >= MAX_FILES;
-    if (!files.length) els.summary.textContent = 'Add images or videos to get started.';
+    if (!files.length) els.summary.textContent = 'Add images to start.';
     else {
-      const im = files.filter(x => isImage(x.file)).length, vi = files.length - im;
-      els.summary.textContent = `${im} image${im === 1 ? '' : 's'} · ${vi} video${vi === 1 ? '' : 's'} · ${fmtBytes(files.reduce((a, x) => a + x.file.size, 0))}`;
+      els.summary.textContent = `${files.length} image${files.length === 1 ? '' : 's'}, ${fmtBytes(files.reduce((a, x) => a + x.file.size, 0))}`;
     }
   }
 
@@ -68,7 +67,8 @@
     const wrap = document.createElement('div'); wrap.className = 'file-thumb';
     if (isImage(file)) {
       const img = document.createElement('img'); img.src = URL.createObjectURL(file);
-      img.onload = () => URL.revokeObjectURL(img.src); wrap.append(img);
+      img.alt = '';
+      img.onload = img.onerror = () => URL.revokeObjectURL(img.src); wrap.append(img);
     } else wrap.textContent = '▶';
     return wrap;
   }
@@ -102,7 +102,7 @@
       select.onchange = () => { item.options.format = select.value; item.status = null; renderQueue(); };
       convert.append(label, select); row.append(convert);
 
-      const opt = document.createElement('button'); opt.className = 'options-btn'; opt.textContent = '☷ Options'; opt.onclick = () => openOptions(i, 'file'); row.append(opt);
+      const opt = document.createElement('button'); opt.className = 'options-btn'; opt.textContent = 'Options'; opt.onclick = () => openOptions(i, 'file'); row.append(opt);
 
       const compress = document.createElement('button');
       compress.className = 'btn btn-small btn-compress-file';
@@ -127,10 +127,10 @@
 
   function addFiles(list) {
     const incoming = Array.from(list || []), room = MAX_FILES - files.length;
-    if (room <= 0) { alert(`You can upload a maximum of ${MAX_FILES} files at once.`); return; }
-    const accepted = incoming.filter(f => isImage(f) || isVideo(f)).slice(0, room);
+    if (room <= 0) { $('file-feedback').textContent = 'The queue is full. Remove an image before adding more.'; return; }
+    const accepted = incoming.filter(f => isImage(f)).slice(0, room);
     accepted.forEach(f => files.push({ file: f, options: defaultOptions(f), status: null, busy: false }));
-    if (incoming.length > accepted.length) alert(`Only ${room} more file${room === 1 ? '' : 's'} could be added. Unsupported files or files beyond the 100-file limit were skipped.`);
+    $('file-feedback').textContent = incoming.length > accepted.length ? 'Some files were skipped. Choose supported images and keep the queue below 100 files.' : '';
     renderQueue();
   }
 
@@ -156,13 +156,14 @@
     els.fps.closest('label').classList.toggle('hidden', mode === 'all-images');
     els.audio.closest('label').classList.toggle('hidden', mode === 'all-images');
     els.note.textContent = mode === 'all-images'
-      ? 'Image settings only. Click Apply to All Images to copy these settings to every image in the queue.'
-      : isVideo(item.file) ? 'Video compression is ready for the FFmpeg encoder integration.' : 'Image compression runs in the browser using Canvas.';
-    els.apply.textContent = mode === 'all-images' ? 'Apply to All Images' : 'Apply';
-    els.modal.classList.remove('hidden');
+      ? 'Image settings only. Click Apply to all images to copy these settings to every image in the queue.'
+      : 'Target size is a guide. The browser may not be able to reach it.';
+    els.apply.textContent = mode === 'all-images' ? 'Apply to all images' : 'Apply';
+    els.modal.showModal();
+    els.format.focus();
   }
 
-  function closeOptions() { els.modal.classList.add('hidden'); activeOptionsIndex = -1; optionsMode = 'file'; }
+  function closeOptions() { els.modal.close(); activeOptionsIndex = -1; optionsMode = 'file'; }
 
   function readFormInto(o) {
     o.format = els.format.value; o.quality = els.quality.value; o.customQuality = Number(els.customQuality.value);
@@ -175,11 +176,11 @@
       const firstImage = files.find(x => isImage(x.file)); if (!firstImage) return;
       const next = { ...firstImage.options }; readFormInto(next);
       files.forEach(item => { if (isImage(item.file)) { item.options = { ...next }; item.status = null; } });
-      closeOptions(); renderQueue(); return;
+      closeOptions(); renderQueue(); els.applyImages.focus(); return;
     }
     if (activeOptionsIndex < 0) return;
     const o = files[activeOptionsIndex].options; readFormInto(o); files[activeOptionsIndex].status = null;
-    closeOptions(); renderQueue();
+    closeOptions(); renderQueue(); els.compress.focus();
   }
 
   function progress(p, status, details = '') {
@@ -216,7 +217,7 @@
       if (target && blob.size > target && mime !== 'image/png') {
         for (let x = q - 0.07; x >= 0.25 && blob.size > target; x -= 0.07) {
           blob = await new Promise(r => c.toBlob(r, mime, x));
-          onProgress(Math.min(96, 45 + (q - x) * 100), `Optimizing ${file.name}`, fmtBytes(blob.size));
+          onProgress(Math.min(96, 45 + (q - x) * 100), `Optimising ${file.name}`, fmtBytes(blob.size));
         }
       }
       if (o.smart && blob.size >= file.size) blob = file;
@@ -226,7 +227,7 @@
   }
 
   async function videoCompress(file) {
-    throw new Error('Video compression needs the FFmpeg encoder runtime. The per-file controls are ready, but this build does not fake video compression.');
+    throw new Error('Video compression is unavailable.');
   }
 
   async function compressSingle(i) {
@@ -274,6 +275,8 @@
       els.resultsList.append(row);
     });
     els.resultsSummary.textContent = `${ok} of ${results.length} files completed · ${fmtBytes(original)} original`;
+    els.downloadAll.disabled = !ok || !window.JSZip;
+    $('zip-feedback').textContent = ok && !window.JSZip ? 'ZIP download is unavailable. Use the individual download buttons.' : '';
     els.totalResultSize.textContent = ok ? `${fmtBytes(original)} → ${fmtBytes(out)}` : '—';
   }
 
@@ -292,7 +295,7 @@
 
   async function downloadAll() {
     const ok = results.filter(r => !r.error); if (!ok.length) return;
-    if (!window.JSZip) { alert('ZIP support could not be loaded. Please refresh the page and try again.'); return; }
+    if (!window.JSZip) return;
     const zip = new JSZip();
     const usedNames = new Map();
     ok.forEach(r => {
@@ -311,7 +314,6 @@
   els.browse.onclick = e => { e.stopPropagation(); els.input.click(); };
   els.addMore.onclick = () => els.input.click();
   els.upload.onclick = e => { if (e.target !== els.browse) els.input.click(); };
-  els.upload.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); els.input.click(); } };
   els.input.onchange = () => { addFiles(els.input.files); els.input.value = ''; };
   ['dragenter', 'dragover'].forEach(n => els.upload.addEventListener(n, e => { e.preventDefault(); els.upload.classList.add('drag-over'); }));
   ['dragleave', 'drop'].forEach(n => els.upload.addEventListener(n, e => { e.preventDefault(); els.upload.classList.remove('drag-over'); }));

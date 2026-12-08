@@ -550,3 +550,32 @@ footer {
         align-items: flex-start;
     }
 }
+
+/* A compact workspace, with horizontal scrolling confined to code panes. */
+:root { --radius: 6px; --shadow: none; }
+body { background: var(--bg); }
+.app { max-width: 79rem; }
+.topbar, .topbar-actions, .form-actions, .library-controls { display: flex; flex-wrap: wrap; gap: .55rem; }
+.topbar { align-items: start; margin-bottom: 1rem; }
+.topbar h1 { font-size: 1.45rem; }
+.topbar-actions > .btn { margin-right: 0 !important; }
+.panel, .preview-section, .run-panel, .create-snippet, .snippets-list { min-width: 0; }
+.panel { box-shadow: none; }
+.preview-toolbar > *, .snippet-header > * { min-width: 0; }
+textarea, .code-frame, .run-output { min-width: 0; max-width: 100%; }
+#code { min-height: 18rem; font-size: .98rem; }
+select, input, textarea { scroll-margin: 1rem; }
+dialog.modal { inset: 0; position: fixed; margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 6px; color: var(--text); background: var(--card); width: min(calc(100% - 1.5rem), 32rem); }
+dialog.modal:not([open]) { display: none; }
+dialog::backdrop { background: #080b11b3; }
+.modal-card { width: 100%; box-shadow: none; border: 0; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 420px) {
+    .app { padding-inline: .75rem; }
+    .topbar > *, .form-group, .library-toolbar > *, .preview-toolbar > * { min-width: 0; }
+    .panel { padding-inline: .75rem; }
+    .form-actions > button { flex: 0 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

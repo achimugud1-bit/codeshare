@@ -84,7 +84,7 @@ const els = {
     runBtn: document.getElementById('btn-run'),
     runPanel: document.getElementById('run-panel'),
     runOutput: document.getElementById('run-output'),
-    runFrame: document.getElementById('run-frame'),
+    frameSlot: document.getElementById('run-frame-slot'),
     modal: document.getElementById('confirm-modal'),
     confirmYes: document.getElementById('confirm-yes'),
     confirmNo: document.getElementById('confirm-no'),
@@ -207,6 +207,7 @@ function showNotification(message) {
     document.querySelectorAll('.notification').forEach((n) => n.remove());
     const el = document.createElement('div');
     el.className = 'notification';
+    el.setAttribute('role', 'status');
     el.textContent = message;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 2400);
@@ -326,12 +327,12 @@ function renderSnippets() {
 function askDelete(id, title) {
     pendingDeleteId = id;
     els.confirmText.textContent = `Delete “${title}”? This cannot be undone.`;
-    els.modal.classList.remove('hidden');
+    els.modal.showModal();
 }
 
 function closeModal() {
     pendingDeleteId = null;
-    els.modal.classList.add('hidden');
+    els.modal.close();
 }
 
 async function deleteSnippet(id) {
@@ -427,14 +428,22 @@ const RUN_TIMEOUT_MS = 4000;
 let pyodideLoader = null;
 let runBusy = false;
 
+function showPreviewDocument(source) {
+    const frame = document.createElement('iframe');
+    frame.className = 'run-frame';
+    frame.title = 'Snippet preview';
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.srcdoc = source;
+    els.frameSlot.replaceChildren(frame);
+}
+
 function showRunPanel() {
     els.runPanel.classList.remove('hidden');
 }
 
 function clearRunOutput() {
     els.runOutput.textContent = '';
-    els.runFrame.classList.add('hidden');
-    els.runFrame.removeAttribute('srcdoc');
+    els.frameSlot.replaceChildren();
 }
 
 function appendRun(kind, text) {
@@ -488,15 +497,13 @@ function runJson(code) {
 }
 
 function runHtml(code) {
-    els.runFrame.classList.remove('hidden');
-    els.runFrame.srcdoc = code;
+    showPreviewDocument(code);
     appendRun('info', 'Rendered HTML in the frame below (sandboxed).');
 }
 
 function runCss(code) {
-    els.runFrame.classList.remove('hidden');
-    els.runFrame.srcdoc = `<!DOCTYPE html><html><head><style>${code}</style></head>
-<body><p class="demo">CSS preview</p><button>Button</button><input value="Input"></body></html>`;
+    showPreviewDocument(`<!DOCTYPE html><html><head><style>${code}</style></head>
+<body><p class="demo">CSS preview</p><button>Button</button><input value="Input"></body></html>`);
     appendRun('info', 'Applied CSS to a small preview document.');
 }
 
