@@ -287,7 +287,7 @@ function renderSnippets() {
     const hash = location.hash.replace('#', '');
 
     if (!snippets.length) {
-        els.container.innerHTML = '<div class="empty-state"><p class="no-snippets">No snippets yet. Share one above or load an example.</p></div>';
+        els.container.innerHTML = '<div class="empty-state"><p class="no-snippets">No snippets yet. Save one above or load an example.</p></div>';
         return;
     }
     if (!list.length) {
