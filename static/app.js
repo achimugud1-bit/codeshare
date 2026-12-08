@@ -243,7 +243,7 @@ function updateDetectedBadge(text, empty) {
     els.detected.classList.toggle('empty', !!empty);
 }
 
-async function runDetect() {
+function runDetect() {
     const code = els.code.value.trim();
     if (!code) {
         updateDetectedBadge('Waiting for code…', true);
@@ -251,19 +251,6 @@ async function runDetect() {
         return;
     }
     detectedLanguage = detectLanguage(code);
-    try {
-        const response = await fetch('/api/detect', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code })
-        });
-        if (response.ok) {
-            const data = await response.json();
-            if (data.detected_language) detectedLanguage = data.detected_language;
-        }
-    } catch {
-        /* client-side detection is enough */
-    }
     updateDetectedBadge(capitalize(detectedLanguage), false);
     if (els.language.value === 'auto') updatePreview();
 }
@@ -354,7 +341,6 @@ async function deleteSnippet(id) {
     } catch { /* ignore */ }
     renderSnippets();
     showNotification('Snippet deleted');
-    fetch(`/api/snippets/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
 }
 
 async function copyText(text, label) {
@@ -374,7 +360,7 @@ async function copyText(text, label) {
         document.body.appendChild(ta);
         ta.select();
         try {
-            document.execCommand('copy');
+            if (!document.execCommand('copy')) throw new Error('Copy unavailable');
             showNotification(label);
         } catch {
             showNotification('Copy failed');
@@ -405,14 +391,14 @@ function initTheme() {
     else applyTheme(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 }
 
-async function handleSubmit(e) {
+function handleSubmit(e) {
     e.preventDefault();
     const code = els.code.value.trim();
     if (!code) {
         showNotification('Add some code first');
         return;
     }
-    if (els.language.value === 'auto') await runDetect();
+    if (els.language.value === 'auto') runDetect();
     const language = resolvedLanguage();
     const snippet = {
         id: uid(),
@@ -433,13 +419,7 @@ async function handleSubmit(e) {
     updatePreview();
     renderSnippets();
     location.hash = snippet.id;
-    showNotification('Snippet shared');
-
-    fetch('/api/snippets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(snippet)
-    }).catch(() => { /* stored locally */ });
+    showNotification('Snippet saved on this device');
 }
 
 const RUNNABLE = new Set(['javascript', 'python', 'html', 'css', 'json']);
@@ -748,9 +728,15 @@ function onLibraryClick(e) {
     if (act === 'copy') copyText(snippet.code, 'Copied code');
     if (act === 'download') downloadSnippet(snippet);
     if (act === 'link') {
-        const url = `${location.origin}${location.pathname}#${snippet.id}`;
-        copyText(url, 'Link copied');
-        location.hash = snippet.id;
+        const fragment = encodeURIComponent(JSON.stringify({
+            title: snippet.title, code: snippet.code, language: snippet.language
+        }));
+        if (fragment.length > 8000) {
+            showNotification('This snippet is too long for a link. Download it instead.');
+            return;
+        }
+        copyText(`${location.origin}${location.pathname}#snippet=${fragment}`, 'Sharing link copied');
+
     }
     if (act === 'duplicate') {
         els.title.value = `${snippet.title} (copy)`;
@@ -832,7 +818,35 @@ document.addEventListener('DOMContentLoaded', () => {
         if (handleEditorKeys(e, els.code)) updatePreview();
     });
 
-    window.addEventListener('hashchange', renderSnippets);
+    function loadSharedDraft() {
+        const prefix = '#snippet=';
+        if (!location.hash.startsWith(prefix)) {
+            renderSnippets();
+            return;
+        }
+        try {
+            const encoded = location.hash.slice(prefix.length);
+            if (encoded.length > 8000) throw new Error('Link exceeds the supported length');
+            const draft = JSON.parse(decodeURIComponent(encoded));
+            if (!draft || typeof draft.title !== 'string' || draft.title.length > 120 ||
+                typeof draft.code !== 'string' || !draft.code.trim() ||
+                !Object.hasOwn(LANG_EXT, draft.language)) {
+                throw new Error('Invalid snippet');
+            }
+            els.title.value = draft.title;
+            els.code.value = draft.code;
+            els.language.value = draft.language;
+            detectedLanguage = draft.language;
+            updatePreview();
+            showNotification('Shared draft opened. Review it before running or saving.');
+        } catch {
+            showNotification('This snippet link is invalid or too long.');
+        }
+    }
+
+    window.addEventListener('hashchange', loadSharedDraft);
+    loadSharedDraft();
+
     if (location.hash) {
         const target = document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -6,11 +6,15 @@ Handles language detection, snippet storage, and syntax highlighting
 from flask import Flask, render_template, request, jsonify
 import re
 from datetime import datetime
+from secrets import token_urlsafe
+from threading import Lock
 
 app = Flask(__name__)
 
 # In-memory storage for code snippets
 snippets = []
+snippet_lock = Lock()
+app.config["MAX_CONTENT_LENGTH"] = 128 * 1024
 
 # Language patterns for detection
 LANGUAGE_PATTERNS = {
@@ -257,11 +261,13 @@ def compressor():
 @app.route('/api/detect', methods=['POST'])
 def api_detect():
     """API endpoint to detect language from code."""
-    data = request.get_json()
-    code = data.get('code', '')
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Expected a JSON object'), 400
+    code = data.get('code')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip() or len(code) > 20_000:
+        return jsonify(error='Enter code up to 20,000 characters'), 400
     
     detected = detect_language(code)
     return jsonify({
@@ -273,13 +279,17 @@ def api_detect():
 @app.route('/api/highlight', methods=['POST'])
 def api_highlight():
     """API endpoint to get syntax-highlighted code."""
-    data = request.get_json()
-    code = data.get('code', '')
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Expected a JSON object'), 400
+    code = data.get('code')
     language = data.get('language', 'plaintext')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip() or len(code) > 20_000:
+        return jsonify(error='Enter code up to 20,000 characters'), 400
     
+    if not isinstance(language, str) or (language not in LANGUAGE_PATTERNS and language != 'plaintext'):
+        return jsonify(error='Unknown language'), 400
     highlighted = highlight_code(code, language)
     return jsonify({
         'highlighted_code': highlighted,
@@ -298,28 +308,37 @@ def api_get_snippets():
 @app.route('/api/snippets', methods=['POST'])
 def api_create_snippet():
     """API endpoint to create a new snippet."""
-    data = request.get_json()
-    code = data.get('code', '')
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error='Expected a JSON object'), 400
+    code = data.get('code')
     language = data.get('language', 'plaintext')
     title = data.get('title', 'Untitled Snippet')
     
-    if not code:
-        return jsonify({'error': 'No code provided'}), 400
+    if not isinstance(code, str) or not code.strip() or len(code) > 20_000:
+        return jsonify(error='Enter code up to 20,000 characters'), 400
     
     # Auto-detect if language is 'auto'
+    if not isinstance(title, str) or len(title) > 120 or not isinstance(language, str):
+        return jsonify(error='Invalid title or language'), 400
     if language == 'auto':
         language = detect_language(code)
+    if language not in LANGUAGE_PATTERNS and language != 'plaintext':
+        return jsonify(error='Unknown language'), 400
     
     snippet = {
-        'id': data.get('id') or len(snippets) + 1,
+        'id': token_urlsafe(18),
         'title': title,
         'code': code,
         'language': language,
         'highlighted_code': highlight_code(code, language),
-        'created_at': data.get('created_at') or datetime.now().isoformat()
+        'created_at': datetime.now().isoformat()
     }
     
-    snippets.append(snippet)
+    with snippet_lock:
+        if len(snippets) >= 100:
+            return jsonify(error="The legacy library is full"), 429
+        snippets.append(snippet)
     
     return jsonify({
         'success': True,
@@ -339,12 +358,7 @@ def api_get_snippet(snippet_id):
 @app.route('/api/snippets/<snippet_id>', methods=['DELETE'])
 def api_delete_snippet(snippet_id):
     """Delete a snippet by id."""
-    global snippets
-    before = len(snippets)
-    snippets = [s for s in snippets if str(s.get('id')) != str(snippet_id)]
-    if len(snippets) == before:
-        return jsonify({'error': 'Not found'}), 404
-    return jsonify({'success': True})
+    return jsonify(error="The legacy library does not support anonymous deletion"), 405
 
 
 @app.route('/api/languages', methods=['GET'])
@@ -359,4 +373,4 @@ def api_get_languages():
 if __name__ == '__main__':
     print("Starting Code Sharing Platform...")
     print("Access the application at: http://localhost:5000")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(host='127.0.0.1', port=5000)

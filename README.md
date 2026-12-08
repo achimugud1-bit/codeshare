@@ -204,3 +204,17 @@ The application applies custom syntax highlighting using regex patterns to ident
 ## License
 
 MIT License - Feel free to use and modify as needed!
+
+## Local library and sharing
+
+Save snippets in the browser. Use Copy link to share a small snippet as a URL
+fragment. Opening it in a fresh browser fills the editor for review and requires
+a separate action to save or run. The fragment contains the code and can remain
+in browser history. Share only code you have permission to disclose. For larger
+snippets, use Download. The browser does not publish saved snippets to the server.
+
+The legacy API library is process-local and limited to 100 entries. Its listing
+is public to visitors of the instance. Keep the application local for review and
+use public sample code only. Anonymous deletion is disabled. JavaScript, HTML and
+Python preview features are for code you trust. Run API checks with
+`python -m unittest discover -s tests -v`.
