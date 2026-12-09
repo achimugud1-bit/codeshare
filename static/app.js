@@ -782,9 +782,12 @@ document.addEventListener('DOMContentLoaded', () => {
     els.code.addEventListener('input', () => {
         updatePreview();
         clearTimeout(timer);
-        timer = setTimeout(() => {
-            if (els.code.value.trim().length > 8) runDetect();
-        }, 280);
+        if (!els.code.value.trim()) {
+            runDetect();
+            return;
+        }
+        updateDetectedBadge('Detecting language…', true);
+        timer = setTimeout(runDetect, 280);
     });
     els.title.addEventListener('input', updatePreview);
     els.language.addEventListener('change', updatePreview);
