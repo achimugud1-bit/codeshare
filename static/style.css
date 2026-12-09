@@ -579,3 +579,19 @@ dialog::backdrop { background: #080b11b3; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.tool-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; border-bottom: 1px solid var(--border); padding-bottom: .75rem; margin-bottom: 1rem; }
+.tool-brand { color: var(--text); font-weight: 750; text-decoration: none; }
+.tool-nav nav { display: flex; flex-wrap: wrap; gap: .65rem; flex: 1 0 auto; }
+.tool-nav nav a { color: var(--muted); text-underline-offset: .25rem; }
+.tool-nav nav [aria-current="page"] { color: var(--text); text-decoration-thickness: .15rem; }
+.editor-toolbar { display: flex; align-items: end; gap: .5rem 1rem; flex-wrap: wrap; padding: .65rem; background: var(--bg-elevated); border: 1px solid var(--border); margin-block: .5rem .85rem; }
+.editor-toolbar .form-row, .editor-toolbar .form-actions, .editor-toolbar .form-group { margin: 0; }
+.editor-toolbar .form-row { flex: 1 1 17rem; }
+#code, .code-frame code, .run-output { font-family: var(--mono); line-height: 1.55; }
+#code { min-height: clamp(17rem, 40vh, 29rem); }
+.preview-toolbar { border-top: 1px solid var(--border); padding-top: .6rem; }
+.panel-head h1 { font-size: 1.25rem; }
+.inspection-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+.inspection-grid > * { flex: 1 1 20rem; min-width: 0; }
+.inspection-grid .run-panel { padding-top: 0; border: 0; }

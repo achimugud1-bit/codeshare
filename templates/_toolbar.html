@@ -1,0 +1,8 @@
+<header class="tool-nav">
+  <a class="tool-brand" href="{{ url_for('index') }}">CodeShare</a>
+  <nav aria-label="Tools">
+    <a href="{{ url_for('index') }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Snippets</a>
+    <a href="{{ url_for('compressor') }}"{% if request.endpoint == 'compressor' %} aria-current="page"{% endif %}>Media compressor</a>
+  </nav>
+  <button type="button" id="btn-theme" class="btn btn-secondary">Theme</button>
+</header>

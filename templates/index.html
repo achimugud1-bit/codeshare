@@ -5,26 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeShare, snippet workspace</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
     <div class="app">
-        <header class="topbar">
-            <div class="brand">
-                <div>
-                    <h1>CodeShare</h1>
-                    <p class="tagline">Save code snippets and share a copy by link</p>
-                </div>
-            </div>
-            <div class="topbar-actions">
-                <a href="/compressor" class="btn btn-ghost" style="margin-right: 8px; font-size: 0.9rem;">Media compressor</a>
-                <button type="button" id="btn-theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
-            </div>
-        </header>
+        {% include '_toolbar.html' %}
 
         <main>
             <section class="panel create-snippet">
                 <div class="panel-head">
-                    <h2>Snippet editor</h2>
+                    <h1>Snippet editor</h1>
                     <p class="hint">Snippets are saved in this browser. Share only code you have permission to include in a link.</p>
                 </div>
                 <form id="snippet-form">
@@ -33,14 +23,7 @@
                         <input type="text" id="title" name="title" placeholder="Binary search in Python" maxlength="120">
                     </div>
 
-                    <div class="form-group">
-                        <div class="label-row">
-                            <label for="code">Code</label>
-                            <span id="code-stats" class="muted">0 lines · 0 chars</span>
-                        </div>
-                        <textarea id="code" name="code" placeholder="Paste or type your code here..." rows="14" required spellcheck="false"></textarea>
-                    </div>
-
+                    <div class="editor-toolbar">
                     <div class="form-row">
                         <div class="form-group">
                             <label for="language-select">Language</label>
@@ -77,11 +60,21 @@
                         <button type="button" id="btn-example" class="btn btn-ghost">Load example</button>
                         <button type="button" id="btn-clear" class="btn btn-ghost">Clear</button>
                     </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="code">Code</label>
+                            <span id="code-stats" class="muted">0 lines · 0 chars</span>
+                        </div>
+                        <textarea id="code" name="code" placeholder="Paste or type your code here..." rows="14" required spellcheck="false"></textarea>
+                    </div>
+
                 </form>
 
+                <div class="inspection-grid">
                 <div id="preview-section" class="preview-section hidden">
                     <div class="preview-toolbar">
-                        <h3>Live preview</h3>
+                        <h3>Syntax preview</h3>
                         <button type="button" id="btn-wrap" class="btn btn-tiny">Wrap lines</button>
                     </div>
                     <div class="code-preview">
@@ -103,6 +96,7 @@
                     </div>
                     <pre id="run-output" class="run-output" aria-live="polite"></pre>
                     <div id="run-frame-slot"></div>
+                </div>
                 </div>
             </section>
 

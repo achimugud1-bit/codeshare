@@ -3,7 +3,6 @@
  */
 
 const STORAGE_KEY = 'codeshare.snippets.v1';
-const THEME_KEY = 'codeshare.theme';
 
 const LANG_EXT = {
     python: 'py', javascript: 'js', java: 'java', cpp: 'cpp', c: 'c', php: 'php',
@@ -79,7 +78,6 @@ const els = {
     filter: document.getElementById('filter-language'),
     sort: document.getElementById('sort-snippets'),
     stats: document.getElementById('code-stats'),
-    themeBtn: document.getElementById('btn-theme'),
     wrapBtn: document.getElementById('btn-wrap'),
     runBtn: document.getElementById('btn-run'),
     runPanel: document.getElementById('run-panel'),
@@ -379,17 +377,6 @@ function downloadSnippet(snippet) {
     a.download = `${snippet.title.replace(/[^\w\-]+/g, '_').slice(0, 40) || 'snippet'}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
-}
-
-function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(THEME_KEY, theme);
-}
-
-function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved) applyTheme(saved);
-    else applyTheme(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 }
 
 function handleSubmit(e) {
@@ -760,7 +747,6 @@ function onLibraryClick(e) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
     loadLocal();
     renderSnippets();
     updatePreview();
@@ -784,10 +770,6 @@ document.addEventListener('DOMContentLoaded', () => {
         detectedLanguage = 'plaintext';
         updateDetectedBadge('Waiting for code…', true);
         updatePreview();
-    });
-    els.themeBtn.addEventListener('click', () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
     });
     els.wrapBtn.addEventListener('click', () => {
         wrapOn = !wrapOn;

@@ -21,7 +21,7 @@
     closeModal: $('btn-close-options'), apply: $('btn-apply-options'), format: $('opt-format'), quality: $('opt-quality'),
     customWrap: $('opt-quality-custom-wrap'), customQuality: $('opt-quality-custom'), qualityValue: $('opt-quality-value'),
     target: $('opt-target'), targetUnit: $('opt-target-unit'), resolution: $('opt-resolution'), codec: $('opt-codec'),
-    fps: $('opt-fps'), audio: $('opt-audio'), smart: $('opt-smart'), note: $('options-note'), theme: $('btn-theme')
+    fps: $('opt-fps'), audio: $('opt-audio'), smart: $('opt-smart'), note: $('options-note')
   };
 
   const IMAGE_FORMATS = [['auto', 'Auto'], ['image/webp', 'WEBP'], ['image/jpeg', 'JPG'], ['image/png', 'PNG']];
@@ -324,7 +324,5 @@
   els.quality.onchange = () => els.customWrap.classList.toggle('hidden', els.quality.value !== 'custom');
   els.customQuality.oninput = () => els.qualityValue.textContent = `${els.customQuality.value}%`;
   els.downloadAll.onclick = downloadAll;
-  els.theme.onclick = () => { const light = document.documentElement.getAttribute('data-theme') === 'light'; document.documentElement.setAttribute('data-theme', light ? 'dark' : 'light'); localStorage.setItem('codeshare-theme', light ? 'dark' : 'light'); };
-  const savedTheme = localStorage.getItem('codeshare-theme'); if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
   renderQueue();
 })();

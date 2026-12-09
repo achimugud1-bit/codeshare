@@ -94,3 +94,9 @@ dialog#options-modal { inset: 0; }
   .file-thumb { width: 2.25rem; height: 2.25rem; }
   .queue-head-actions > *, .queue-actions > *, .results-footer > * { min-width: 0; max-width: 100%; white-space: normal; }
 }
+
+/* Use the editor palette for the second tool as well. */
+:root { --cc-bg: var(--bg); --cc-card: var(--card); --cc-card2: var(--bg-elevated); --cc-border: var(--border); --cc-text: var(--text); --cc-muted: var(--muted); --cc-primary: var(--primary); --cc-primary2: var(--primary-hover); }
+[data-theme="light"] { --cc-bg: var(--bg); --cc-card: var(--card); --cc-card2: var(--bg-elevated); --cc-border: var(--border); --cc-text: var(--text); --cc-muted: var(--muted); }
+.compressor-app .btn-primary { color: #091520; }
+[data-theme="light"] .compressor-app .btn-primary { background: #19579c; color: #fff; }
