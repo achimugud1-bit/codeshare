@@ -25,8 +25,8 @@ const KEYWORDS = {
 };
 
 const DETECT_PATTERNS = {
-    python: [/\bdef\s+\w+\s*\(/, /\bclass\s+\w+/, /\bimport\s+\w+/, /\bprint\s*\(/, /if\s+__name__\s*==/],
-    javascript: [/\bfunction\s*\w*\s*\(/, /\bconst\s+\w+\s*=/, /\blet\s+\w+\s*=/, /=>\s*/, /\bconsole\.log\s*\(/],
+    python: [/^\s*(?:async\s+)?def\s+\w+\s*\(/m, /^\s*class\s+\w+(?:\([^\n]*\))?\s*:/m, /(?:^|[^.\w])print\s*\(/, /^\s*from\s+[\w.]+\s+import\b/m, /^\s*import\s+\w[\w.]*(?:\s+as\s+\w+)?[ \t]*$/m, /if\s+__name__\s*==/],
+    javascript: [/\bfunction\s*\w*\s*\(/, /\b(?:const|let|var)\s+\w+\s*=/, /=>/, /\bconsole\.(?:log|warn|error|info|debug)\s*\(/, /\bclass\s+\w+(?:\s+extends\s+\w+)?\s*\{/, /^\s*import\s+(?:[\w*{},\s]+\s+from\s+)?(['"])/m],
     java: [/\bpublic\s+(static\s+)?(void|int|String)/, /\bSystem\.out\.print/, /\bclass\s+\w+/],
     cpp: [/#include\s*<\w+>/, /\bstd::/, /\bcout\s*<</],
     c: [/#include\s*<\w+>/, /\bprintf\s*\(/, /\bmalloc\s*\(/],
@@ -111,11 +111,15 @@ function capitalize(str) {
 }
 
 function detectLanguage(code) {
+    // Keep quote delimiters for module imports, but ignore examples inside strings and comments.
+    const withoutProse = code.replace(/("""[\s\S]*?"""|\x27\x27\x27[\s\S]*?\x27\x27\x27|(["'\x60])(?:\\[\s\S]|(?!\2)[^\\])*\2|\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*)/g,
+        match => /^["'\x60]/.test(match) ? match[0] + match.replace(/[^\n]/g, ' ') + match[0] : match.replace(/[^\n]/g, ' '));
     const scores = {};
     Object.entries(DETECT_PATTERNS).forEach(([lang, patterns]) => {
         let score = 0;
         patterns.forEach((re) => {
-            const matches = code.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`));
+            const sample = lang === "python" || lang === "javascript" ? withoutProse : code;
+            const matches = sample.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`));
             score += matches ? matches.length : 0;
         });
         if (score) scores[lang] = score;
